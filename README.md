@@ -1,67 +1,56 @@
 # MTC Medical Centre — Website
 
-A fast, mobile-first, accessible website for MTC Medical Centre, Nairobi.
-Plain HTML + CSS + vanilla JavaScript — **no build step, no dependencies**.
+Marketing website for MTC Medical Centre, a diagnostic laboratory in Westlands, Nairobi.
+Built with Next.js (App Router), TypeScript and Tailwind CSS.
 
-## Run it locally
+## Run it
 
-Any static file server works. Options:
-
-```powershell
-# Option 1: Python
-python -m http.server 8000
-
-# Option 2: VS Code "Live Server" extension (right-click index.html → Open with Live Server)
-
-# Option 3: npx serve
-npx serve .
+```bash
+npm install
+npm run dev      # http://localhost:3000
+npm run build    # production build
+npm run start    # serve the production build
+npm run lint     # ESLint
 ```
 
-Then open http://localhost:8000
+## Project layout
 
-## Editing the content
+```
+src/
+  config/site.ts        # SINGLE SOURCE OF TRUTH — all content lives here
+  lib/                  # hours (Nairobi time), validation, WhatsApp, formatting
+  components/           # layout + UI + booking components
+  app/                  # routes: / /services /book /about /faq /contact /privacy /terms
+  app/api/booking/      # POST endpoint — validates, honeypots, rate-limits, emails via Resend
+_archive/               # old static site (excluded from build & lint)
+CONFIRM.md              # checklist of details to confirm with the client
+```
 
-**Almost everything lives in one file: `js/config.js`.** Open it and search for `[PLACEHOLDER]`:
+## Editing content
 
-| What | Where |
+Almost everything lives in **`src/config/site.ts`**. Change hours, services, standards,
+FAQs, phone, address or email there — every page updates automatically. Items marked
+`// CONFIRM WITH CLIENT` need real details before launch (see `CONFIRM.md`).
+
+- To remove **Pathology and Histology**, delete that one object from `site.services`.
+- To swap the logo, edit `src/components/layout/Logo.tsx`.
+- To add an OG image, put a 1200×630 PNG in `public/` and set `seo.ogImage` in config.
+
+## Environment variables
+
+Copy `.env.example` to `.env.local` and fill in:
+
+| Variable | Purpose |
 |---|---|
-| Lab name, phone, email, licence no. | `name`, `phoneDisplay`, `phoneTel`, `email`, `licenceNumber` |
-| Address & Google Maps links | `address` |
-| Opening hours | `hours` (24-hour format, `null` = closed) |
-| Booking method (WhatsApp / Formspree) | `booking.method`, `booking.formspreeId`, `booking.timeSlots` |
-| Services list | `services` |
-| Quick links on home page | `quickLinks` |
+| `RESEND_API_KEY` | Resend API key for booking emails |
+| `BOOKING_TO_EMAIL` | Inbox that receives booking requests |
+| `BOOKING_FROM_EMAIL` | Sender address (must be verified in Resend) |
 
-Laboratory details (phone, address, hours) are already filled in. To change them,
-edit `js/config.js` and the matching text in the `.html` files (search for
-the phone number or address).
-
-### Booking setup
-
-- **WhatsApp (default):** set `whatsappNumber` in `config.js` to the lab's
-  WhatsApp number in international format without `+` (e.g. `254712345678`).
-  Submitting the form opens WhatsApp with a pre-filled message.
-- **Formspree:** create a free form at https://formspree.io, put the form ID in
-  `booking.formspreeId`, and set `booking.method` to `"formspree"` or `"both"`.
+`.env.local` is gitignored. Without these, the booking form still works but shows a
+"please call us" message instead of emailing.
 
 ## Deploy
 
-### Netlify / Vercel (recommended)
-
-1. Push this folder to a GitHub repo.
-2. On Netlify: **Add new site → Import from Git** → pick the repo. No build
-   command needed — set **Publish directory** to the repo root (`.`).
-3. On Vercel: **Add New → Project** → import repo. Framework preset: **Other**.
-   No build command; output directory `.`.
-
-### GitHub Pages
-
-Settings → Pages → deploy from branch → root folder. Site will be live at
-`https://<username>.github.io/<repo>/`.
-
-## Notes
-
-- Opening-hours status uses `Africa/Nairobi` time automatically.
-- The appointment form validates Kenyan phone numbers (`07XX`, `01XX`, `+254`)
-  and blocks past dates.
-- All images should be compressed before adding (aim < 200 KB each).
+Works on **Netlify** or **Vercel** with zero config — push to Git and import the repo.
+Set the three environment variables in the host's dashboard. `sitemap.xml` and
+`robots.txt` are generated automatically at `/sitemap.xml` and `/robots.txt`.
